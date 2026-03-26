@@ -8,111 +8,103 @@
     <title>School Enquiry Chatbot</title>
 
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
 </head>
 
 <body>
 
-    <div class="chat-container">
+<div class="chat-container">
 
-        <!-- Header -->
-        <div class="chat-header">
-            <h2>School Assistant</h2>
-            <p>Ask about admission, fees, courses</p>
-        </div>
-
-        <!-- Chat Box -->
-        <div class="chat-box" id="chatBox"></div>
-
-        <!-- Suggestions -->
-        <div class="suggestions">
-            <button onclick="sendPreset('What are the admission requirements?')">
-                Admission
-            </button>
-
-            <button onclick="sendPreset('How much is Computer Science?')">
-                Fees
-            </button>
-
-            <button onclick="sendPreset('List available courses')">
-                Courses
-            </button>
-        </div>
-
-        <!-- Input -->
-        <div class="chat-input">
-            <input 
-                type="text" 
-                id="userInput" 
-                placeholder="Type your question..."
-            >
-            <button onclick="sendMessage()">Send</button>
-        </div>
-
+    <!-- Header -->
+    <div class="chat-header">
+        <h2>🎓 School Assistant</h2>
+        <p>Ask about admission, fees, courses</p>
     </div>
-    <script>
-    document.addEventListener("DOMContentLoaded", () => {
-        const chatBox = document.getElementById("chatBox");
-        const input = document.getElementById("userInput");
-    
-        // Add message to chat
-        function addMessage(text, sender) {
-            const msg = document.createElement("div");
-            msg.classList.add("message", sender);
-            msg.innerText = text;
-            chatBox.appendChild(msg);
-            chatBox.scrollTop = chatBox.scrollHeight;
+
+    <!-- Chat Box -->
+    <div class="chat-box" id="chatBox"></div>
+
+    <!-- Suggestions -->
+    <div class="suggestions">
+        <button onclick="sendPreset('What are the admission requirements?')">📋 Admission</button>
+        <button onclick="sendPreset('How much is Computer Science?')">💰 Fees</button>
+        <button onclick="sendPreset('List available courses')">📚 Courses</button>
+    </div>
+
+    <!-- Input -->
+    <div class="chat-input">
+        <input 
+            type="text" 
+            id="userInput" 
+            placeholder="Ask something..."
+        >
+        <button onclick="sendMessage()">➤</button>
+    </div>
+
+</div>
+
+<!-- YOUR JS REMAINS UNCHANGED -->
+<script>
+/* keep your JS exactly as it is */
+document.addEventListener("DOMContentLoaded", () => {
+    const chatBox = document.getElementById("chatBox");
+    const input = document.getElementById("userInput");
+
+    function addMessage(text, sender) {
+        const msg = document.createElement("div");
+        msg.classList.add("message", sender);
+        msg.innerText = text;
+        chatBox.appendChild(msg);
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function showTyping() {
+        const typing = document.createElement("div");
+        typing.classList.add("typing");
+        typing.id = "typing";
+        typing.innerText = "Assistant is typing...";
+        chatBox.appendChild(typing);
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function removeTyping() {
+        const typing = document.getElementById("typing");
+        if (typing) typing.remove();
+    }
+
+    window.sendMessage = async function() {
+        const text = input.value.trim();
+        if (!text) return;
+
+        addMessage(text, "user");
+        input.value = "";
+        showTyping();
+
+        try {
+            const response = await fetch(`/bot/chat/?message=${encodeURIComponent(text)}`);
+            const data = await response.json();
+            removeTyping();
+            addMessage(data.reply, "bot");
+        } catch (error) {
+            removeTyping();
+            addMessage("Server error. Please try again.", "bot");
         }
-    
-        // Show typing indicator
-        function showTyping() {
-            const typing = document.createElement("div");
-            typing.classList.add("typing");
-            typing.id = "typing";
-            typing.innerText = "Assistant is typing...";
-            chatBox.appendChild(typing);
-            chatBox.scrollTop = chatBox.scrollHeight;
-        }
-    
-        // Remove typing indicator
-        function removeTyping() {
-            const typing = document.getElementById("typing");
-            if (typing) typing.remove();
-        }
-    
-        // Send user message to Django backend
-        window.sendMessage = async function() {
-            const text = input.value.trim();
-            if (!text) return;
-    
-            addMessage(text, "user");
-            input.value = "";
-            showTyping();
-    
-            try {
-                const response = await fetch(`/bot/chat/?message=${encodeURIComponent(text)}`);
-                const data = await response.json();
-                removeTyping();
-                addMessage(data.reply, "bot");
-            } catch (error) {
-                removeTyping();
-                addMessage("Server error. Please try again.", "bot");
-            }
-        }
-    
-        // Preset buttons
-        window.sendPreset = function(text) {
-            input.value = text;
-            window.sendMessage();
-        }
-    
-        // Enter key support
-        input.addEventListener("keypress", function(e) {
-            if (e.key === "Enter") window.sendMessage();
-        });
-    
-        // Welcome message
-        addMessage("Hi 👋 I’m your school assistant. Ask me about admission, fees, or courses.", "bot");
+    }
+
+    window.sendPreset = function(text) {
+        input.value = text;
+        window.sendMessage();
+    }
+
+    input.addEventListener("keypress", function(e) {
+        if (e.key === "Enter") window.sendMessage();
     });
-    </script>
+
+    addMessage("Hi 👋 I’m your school assistant. Ask me about admission, fees, or courses.", "bot");
+});
+</script>
+
 </body>
 </html>
